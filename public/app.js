@@ -691,7 +691,7 @@
     const now = Date.now();
     // Tipps auf Knöpfe/Links immer zulassen; nur den schnellen zweiten Tipp auf Flächen (Video,
     // Hintergrund) abfangen – genau der löst auf iOS das Zoomen aus.
-    const onControl = e.target && e.target.closest && e.target.closest("button, a, input, label");
+    const onControl = e.target && e.target.closest && e.target.closest("button, a, input, label, #clock");   // Uhr: 5× tippen → Export-Seite
     if (!onControl && now - lastTouchEnd < 350) e.preventDefault();
     lastTouchEnd = now;
   }, { passive: false });
