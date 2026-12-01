@@ -665,6 +665,19 @@
 
   // Doppeltipp-Zoom & Kontextmenü verhindern (Kiosk)
   document.addEventListener("dblclick", (e) => e.preventDefault());
+  // iOS ignoriert user-scalable=no: Zoom durch Doppeltippen und Zwei-Finger-Geste selbst verhindern.
+  // (Ein doppelter Tipp auf "Fertig gesprochen" traf sonst das Video dahinter und zoomte die Seite.)
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    // Tipps auf Knöpfe/Links immer zulassen; nur den schnellen zweiten Tipp auf Flächen (Video,
+    // Hintergrund) abfangen – genau der löst auf iOS das Zoomen aus.
+    const onControl = e.target && e.target.closest && e.target.closest("button, a, input, label");
+    if (!onControl && now - lastTouchEnd < 350) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
 
   init();
