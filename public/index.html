@@ -7,26 +7,27 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#05070d">
-  <title>Anruf in die Zukunft</title>
+  <title data-i18n="titel">Anruf in die Zukunft</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 
   <!-- 1) Startbildschirm -->
   <section id="screen-start" class="screen active">
     <div class="clock" id="clock">--:--</div>
+    <div class="lang-switch" id="lang-switch" hidden></div>
     <div class="contact">
       <div class="avatar-ring"><img class="avatar" id="start-avatar" src="melo.jpg" alt=""></div>
       <h1 id="start-name">…</h1>
       <p id="start-sub">…</p>
     </div>
     <div class="start-actions">
-      <button id="btn-call" class="round green" aria-label="Annehmen">
+      <button id="btn-call" class="round green" aria-label="Annehmen" data-i18n-aria="annehmen">
         <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
       </button>
-      <span class="hint">Annehmen</span>
+      <span class="hint" data-i18n="annehmen">Annehmen</span>
     </div>
     <p class="error" id="start-error" hidden></p>
   </section>
@@ -36,10 +37,10 @@
     <div class="contact">
       <div class="avatar-ring pulse"><img class="avatar" id="ring-avatar" src="melo.jpg" alt=""></div>
       <h1 id="ring-name">…</h1>
-      <p class="status" id="ring-status">Verbindung durch die Zeit wird aufgebaut …</p>
+      <p class="status" id="ring-status" data-i18n="verbinden">Verbindung durch die Zeit wird aufgebaut …</p>
     </div>
     <div class="call-actions">
-      <button class="round red hangup" aria-label="Auflegen"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1a1 1 0 0 1-.56.9 11.5 11.5 0 0 0-2.66 1.85 1 1 0 0 1-1.41 0L.29 13.08a1 1 0 0 1 0-1.41A16.9 16.9 0 0 1 12 7c4.57 0 8.72 1.8 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41 0 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>
+      <button class="round red hangup" aria-label="Auflegen" data-i18n-aria="auflegen"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1a1 1 0 0 1-.56.9 11.5 11.5 0 0 0-2.66 1.85 1 1 0 0 1-1.41 0L.29 13.08a1 1 0 0 1 0-1.41A16.9 16.9 0 0 1 12 7c4.57 0 8.72 1.8 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41 0 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>
     </div>
   </section>
 
@@ -58,7 +59,7 @@
 
     <div id="placeholder" hidden>
       <div class="ph-box">
-        <div class="ph-title">Platzhalter</div>
+        <div class="ph-title" data-i18n="platzhalter">Platzhalter</div>
         <div class="ph-file" id="ph-file"></div>
         <div class="ph-count" id="ph-count"></div>
       </div>
@@ -74,19 +75,19 @@
       <video id="self-video" playsinline muted autoplay></video>
       <div id="self-audio" class="self-audio">
         <i class="ring r1"></i><i class="ring r2"></i>
-        <span class="me">Du</span>
+        <span class="me" data-i18n="du">Du</span>
       </div>
       <svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>
     </div>
 
     <div id="talk" class="talk" hidden>
-      <div class="talk-state"><span class="rec-dot"></span><span id="talk-label">Nimm dir Zeit, du kannst jetzt ganz in Ruhe deine Antwort formulieren!</span></div>
+      <div class="talk-state"><span class="rec-dot"></span><span id="talk-label" data-i18n="sprechHinweis">Nimm dir Zeit, du kannst jetzt ganz in Ruhe deine Antwort formulieren!</span></div>
       <div class="meter"><div id="meter-bar"></div></div>
-      <button id="btn-done" class="pill">Fertig gesprochen</button>
+      <button id="btn-done" class="pill" data-i18n="fertigKnopf">Fertig gesprochen</button>
     </div>
 
     <footer class="call-actions">
-      <button class="round red hangup" aria-label="Auflegen"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1a1 1 0 0 1-.56.9 11.5 11.5 0 0 0-2.66 1.85 1 1 0 0 1-1.41 0L.29 13.08a1 1 0 0 1 0-1.41A16.9 16.9 0 0 1 12 7c4.57 0 8.72 1.8 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41 0 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>
+      <button class="round red hangup" aria-label="Auflegen" data-i18n-aria="auflegen"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1a1 1 0 0 1-.56.9 11.5 11.5 0 0 0-2.66 1.85 1 1 0 0 1-1.41 0L.29 13.08a1 1 0 0 1 0-1.41A16.9 16.9 0 0 1 12 7c4.57 0 8.72 1.8 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41 0 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>
     </footer>
   </section>
 
@@ -94,13 +95,14 @@
   <section id="screen-end" class="screen">
     <div class="contact">
       <div class="avatar-ring dim"><img class="avatar" id="end-avatar" src="melo.jpg" alt=""></div>
-      <h1>Anruf beendet</h1>
+      <h1 data-i18n="anrufBeendet">Anruf beendet</h1>
       <p class="status" id="end-duration"></p>
     </div>
   </section>
 
-  <script src="version.js?v=28"></script>
-  <script src="storage.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="version.js?v=29"></script>
+  <script src="i18n.js?v=29"></script>
+  <script src="storage.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

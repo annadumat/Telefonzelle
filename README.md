@@ -130,6 +130,7 @@ Tipps:
 | Feld | Bedeutung |
 |---|---|
 | `jahr` | Jahreszahl neben der Uhr auf dem Startbildschirm |
+| `sprachen` / `standardSprache` | verfügbare Sprachen (Umschalter DE/EN auf dem Startbildschirm) und Sprache beim ersten Start |
 | `anrufer.name / untertitel / bild` | Anzeige auf Start- und Anrufbildschirm |
 | `aufnahme` | `"audio"` (nur Ton) oder `"video"` (Kamera + Ton, mit Selbstansicht) |
 | `speichern` | `"auto"` (Server wenn vorhanden, sonst Gerät), `"geraet"` oder `"server"` |
@@ -170,3 +171,12 @@ public/            die Website (wird veröffentlicht bzw. von server.py ausgelie
   videos/                         Avatar-Videos
 server.py          optionaler Laptop-Server (Python-Standardbibliothek)
 ```
+
+## Mehrsprachigkeit (DE / EN)
+
+- Auf dem Startbildschirm oben rechts wählt man **DE** oder **EN**; die Wahl bleibt gespeichert.
+- Texte der Oberfläche stehen in `public/i18n.js`.
+- Untertitel, Fragen und Videos können in `config.json` je Sprache angegeben werden, z. B.
+  `"video": { "de": "videos/01_melo.mp4", "en": "videos/en/01_melo.mp4" }`.
+  Steht nur ein einzelner Wert da, gilt er für alle Sprachen.
+- Die Sprache jedes Anrufs steht in `anruf.json` (`"sprache"`) und auf der Export-Seite.
