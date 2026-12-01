@@ -33,34 +33,34 @@
 
   "ablauf": [
     {
-      "video": "videos/01_melo.mp4",
+      "video": { "de": "videos/01_melo.mp4", "en": "videos/en/01_melo.mp4" },
       "danachAufnehmen": true,
       "aufnahmeName": "01_antwort",
       "frage": {
         "de": "Wie sieht deine ideale Welt im Jahr 2036 aus? Welche Technologien prägen den Alltag und wie verändern sie Unternehmen, Arbeit, Staat und Gesellschaft zum Positiven?",
-        "en": "What does your ideal world look like in 2036? Which technologies shape everyday life, and how do they change businesses, work, government and society for the better?"
+        "en": "What does your ideal world look like in 2036? Which technologies shape everyday life, and how do they change businesses, work, government, and society for the better?"
       }
     },
     {
-      "video": "videos/02_melo.mp4",
+      "video": { "de": "videos/02_melo.mp4", "en": "videos/en/02_melo.mp4" },
       "danachAufnehmen": true,
       "aufnahmeName": "02_antwort",
       "frage": {
         "de": "Was bedeutet diese Zukunft für dich persönlich? Wie würde sich deine Arbeit, dein Job oder dein Unternehmen verändern?",
-        "en": "What does this future mean for you personally? How would your work, your job or your company change?"
+        "en": "What does this future mean for you personally? How would your work, your job, or your company change?"
       }
     },
     {
-      "video": "videos/03_melo.mp4",
+      "video": { "de": "videos/03_melo.mp4", "en": "videos/en/03_melo.mp4" },
       "danachAufnehmen": true,
       "aufnahmeName": "03_antwort",
       "frage": {
         "de": "Wie wird deine Vision Wirklichkeit? Was muss sich dafür in Politik, Wirtschaft und Gesellschaft konkret verändern?",
-        "en": "How does your vision become reality? What needs to change concretely in politics, business and society?"
+        "en": "How does your vision become reality? What needs to change concretely in politics, business, and society?"
       }
     },
     {
-      "video": "videos/04_melo.mp4",
+      "video": { "de": "videos/04_melo.mp4", "en": "videos/en/04_melo.mp4" },
       "danachAufnehmen": false
     }
   ],
