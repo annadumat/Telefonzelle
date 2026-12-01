@@ -380,11 +380,16 @@
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise((r) => { rec.onstop = r; });
 
-    // Pegel-Analyse für automatische Stille-Erkennung
+    // Pegel-Analyse (grüne "Du"-Anzeige, Lautstärkebalken, Hinweistext)
+    // iOS pausiert die Audio-Schnittstelle gern, wenn Mikrofon oder Video starten → vorher wecken.
+    await wakeAudio();
     const src = audioCtx.createMediaStreamSource(s);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
     src.connect(an);
+    // Safari verarbeitet Knoten zuverlässig nur, wenn sie bis zum Ausgang verbunden sind → stummer Ausgang
+    const mute = audioCtx.createGain(); mute.gain.value = 0;
+    an.connect(mute); mute.connect(audioCtx.destination);
     const buf = new Uint8Array(an.fftSize);
 
     const cfg = Object.assign({ stilleBeendetNachMs: 2500, maxDauerMs: 60000, keineSpracheAbbruchMs: 20000, lautstaerkeSchwelle: 0.035 }, config.sprechen);
@@ -406,8 +411,10 @@
 
     let noise = 0, noiseN = 0, threshold = cfg.lautstaerkeSchwelle;
     let speechMs = 0, heard = false, lastLoud = t0, last = t0;
+    let lastWake = 0;
     const loop = setInterval(() => {
       const now = performance.now(), dt = now - last; last = now;
+      if (audioCtx.state !== "running" && now - lastWake > 1000) { lastWake = now; audioCtx.resume().catch(() => {}); }
       an.getByteTimeDomainData(buf);
       let sum = 0;
       for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
@@ -415,7 +422,12 @@
 
       // Die ersten 400 ms: Grundrauschen messen und Schwelle anpassen
       if (now - t0 < 400) { noise += rms; noiseN++; return; }
-      if (noiseN) { threshold = Math.max(cfg.lautstaerkeSchwelle, (noise / noiseN) * 2.5); noiseN = 0; }
+      if (noiseN) {
+        // Schwelle ans Grundrauschen anpassen, aber höchstens auf das 2,5-Fache – sonst würde
+        // jemand, der sofort losspricht, als "Rauschen" gelten und nie erkannt werden.
+        threshold = Math.min(cfg.lautstaerkeSchwelle * 2.5, Math.max(cfg.lautstaerkeSchwelle, (noise / noiseN) * 2.5));
+        noiseN = 0;
+      }
 
       const lvl = Math.min(1, rms / (threshold * 3));
       smooth = lvl > smooth ? lvl : smooth * 0.85;          // schnell rauf, sanft runter
@@ -442,7 +454,7 @@
       await stopped;
     } finally {
       clearInterval(loop);
-      try { src.disconnect(); } catch (_) {}
+      try { src.disconnect(); an.disconnect(); mute.disconnect(); } catch (_) {}
       talk.hidden = true;
       bar.style.width = "0";
       self.classList.remove("live", "speaking");
@@ -460,6 +472,12 @@
 
     if (config.mikrofonNurBeimSprechen) releaseStream();
     if (call && call.aborted) throw new Aborted();
+  }
+
+  /** Audio-Schnittstelle wieder starten, falls iOS sie pausiert/unterbrochen hat. */
+  async function wakeAudio() {
+    if (!audioCtx || audioCtx.state === "running") return;
+    try { await Promise.race([audioCtx.resume(), new Promise((r) => setTimeout(r, 500))]); } catch (_) {}
   }
 
   // ------------------------------------------------------------------ Speichern
