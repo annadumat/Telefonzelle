@@ -3,9 +3,9 @@
  * - Videos: aus dem Cache (mit Range-Unterstützung, die Safari für Videos braucht)
  * - /api/…: nie cachen (nur relevant, wenn server.py benutzt wird)
  */
-const CACHE = "telefonzelle-v28";
+const CACHE = "telefonzelle-v29";
 const APP_FILES = [
-  "./", "index.html", "version.js", "style.css", "app.js", "storage.js", "config.json", "avatar.svg",
+  "./", "index.html", "version.js", "i18n.js", "style.css", "app.js", "storage.js", "config.json", "avatar.svg",
   "admin.html", "admin.js", "manifest.webmanifest", "icon-512.png", "apple-touch-icon.png",
 ];
 
@@ -13,7 +13,7 @@ async function mediaFiles() {
   try {
     const r = await fetch("config.json", { cache: "reload" });
     const c = await r.json();
-    const list = (c.ablauf || []).map((s) => s.video);
+    const list = (c.ablauf || []).flatMap((s) => (s.video && typeof s.video === "object" ? Object.values(s.video) : [s.video]));
     if (c.anrufer && c.anrufer.bild) list.push(c.anrufer.bild);
     if (c.standbildDatei) list.push(c.standbildDatei);
     return list;
@@ -68,7 +68,7 @@ async function mediaFilesCached(cache) {
   try {
     const r = await cache.match("config.json");
     const c = await r.json();
-    const list = (c.ablauf || []).map((s) => s.video);
+    const list = (c.ablauf || []).flatMap((s) => (s.video && typeof s.video === "object" ? Object.values(s.video) : [s.video]));
     if (c.anrufer && c.anrufer.bild) list.push(c.anrufer.bild);
     if (c.standbildDatei) list.push(c.standbildDatei);
     return list;

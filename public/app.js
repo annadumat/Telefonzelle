@@ -15,6 +15,7 @@
   let call = null;          // aktueller Anruf (null = kein Anruf)
   let audioCtx = null;
   let stream = null;        // Mikrofon (+ Kamera)
+  let lang = "de";           // aktuelle Sprache (Umschalter auf dem Startbildschirm)
   let storeMode = "geraet"; // "server" (server.py läuft) oder "geraet" (IndexedDB auf dem iPad)
 
   class Aborted extends Error {}
@@ -46,6 +47,47 @@
   }
   const wait = (ms) => guard(new Promise((r) => setTimeout(r, ms)));
 
+  // ------------------------------------------------------------------ Sprache
+  /** UI-Text in der aktuellen Sprache (Fallback: Deutsch). */
+  function t(key) {
+    const T = window.TZ_TEXTE || {};
+    const s = (T[lang] && T[lang][key]) ?? (T.de && T.de[key]) ?? key;
+    return s.replace("{name}", (config && config.anrufer && config.anrufer.name) || "");
+  }
+  /** Wert aus config.json: entweder direkt oder {de: …, en: …} je Sprache. */
+  function loc(v) {
+    if (v && typeof v === "object" && !Array.isArray(v)) return v[lang] ?? v.de ?? Object.values(v)[0];
+    return v;
+  }
+  function sprachen() { return (config && config.sprachen) || ["de"]; }
+
+  function setLang(l) {
+    lang = sprachen().includes(l) ? l : (config.standardSprache || sprachen()[0]);
+    try { localStorage.setItem("tz-lang", lang); } catch (_) {}
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+    $("listen-label").textContent = t("hoertZu");
+    $("start-sub").textContent = loc((config.anrufer || {}).untertitel) || "";
+    document.querySelectorAll("#lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+  }
+
+  function setupLangSwitch() {
+    const box = $("lang-switch");
+    const list = sprachen();
+    box.hidden = list.length < 2;
+    box.replaceChildren();
+    for (const l of list) {
+      const b = document.createElement("button");
+      b.dataset.lang = l; b.textContent = l.toUpperCase();
+      b.addEventListener("click", () => setLang(l));
+      box.appendChild(b);
+    }
+    let saved = null;
+    try { saved = localStorage.getItem("tz-lang"); } catch (_) {}
+    setLang(saved || config.standardSprache || list[0]);
+  }
+
   // ------------------------------------------------------------------ Start
   async function init() {
     try {
@@ -56,16 +98,18 @@
     const a = config.anrufer || {};
     for (const id of ["start-avatar", "ring-avatar", "end-avatar"]) if (a.bild) $(id).src = a.bild;
     $("start-name").textContent = $("ring-name").textContent = $("call-name").textContent = a.name || "Unbekannt";
-    $("listen-label").textContent = (a.name || "") + " hört zu …";
     if (config.standbildDatei) $("listen-avatar").src = config.standbildDatei;
-    $("start-sub").textContent = a.untertitel || "";
+    setupLangSwitch();
 
     $("btn-call").addEventListener("click", startCall);
     document.querySelectorAll(".hangup").forEach((b) => b.addEventListener("click", () => hangUp(true)));
     $("btn-done").addEventListener("click", () => call && call.stopRecording && call.stopRecording("button"));
 
     // Videos im Voraus laden, damit es später nicht ruckelt
-    (config.ablauf || []).forEach((s) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = s.video; document.head.appendChild(l); });
+    (config.ablauf || []).forEach((s) => {
+      const urls = s.video && typeof s.video === "object" ? Object.values(s.video) : [s.video];
+      urls.forEach((u) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); });
+    });
 
     if (await healIfOutdated()) return;
     tickClock(); setInterval(tickClock, 10000);
@@ -153,7 +197,7 @@
     // Abspielen mit Ton frei. (Ein stummer Start zählt für iOS nicht als Freigabe für Ton!)
     // Weil sofort angehalten wird – nicht erst nach dem Laden –, ist nichts zu hören.
     video.muted = false;
-    video.src = first.video;
+    video.src = loc(first.video);
     const unlock = video.play();
     video.pause();
     if (unlock) unlock.then(() => video.pause()).catch(() => {});
@@ -164,7 +208,7 @@
       aborted: false,
       abortHandlers: new Set(),
       uploads: [],
-      log: { ablauf: [] },
+      log: { ablauf: [], sprache: lang },
       stopRecording: null,
       timer: null,
       ring: null,
@@ -176,8 +220,7 @@
     } catch (e) {
       console.error(e);
       call = null;
-      return showError("Kein Zugriff auf " + (config.aufnahme === "video" ? "Kamera/Mikrofon" : "das Mikrofon") +
-                       ". Bitte im Browser erlauben und neu laden. (" + e.name + ")");
+      return showError(t(config.aufnahme === "video" ? "keineKamera" : "keinMikrofon") + " (" + e.name + ")");
     }
 
     requestWakeLock();
@@ -235,13 +278,13 @@
     const steps = config.ablauf || [];
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i];
-      const entry = { video: step.video, start: new Date().toISOString() };
+      const entry = { video: loc(step.video), start: new Date().toISOString() };
       call.log.ablauf.push(entry);
 
-      entry.platzhalter = await playVideo(step.video);
+      entry.platzhalter = await playVideo(loc(step.video));
 
       if (step.danachAufnehmen) {
-        await recordAnswer(step.aufnahmeName || `${pad(i + 1)}_antwort`, entry, step.frage);
+        await recordAnswer(step.aufnahmeName || `${pad(i + 1)}_antwort`, entry, loc(step.frage));
       }
     }
     await finish(false);
@@ -355,7 +398,7 @@
     call.activeRecording = { stop, name };
 
     showListening(true);
-    label.textContent = "Nimm dir Zeit, du kannst jetzt ganz in Ruhe deine Antwort formulieren!";
+    label.textContent = t("sprechHinweis");
     talk.hidden = false;
     rec.start(1000);
     const t0 = performance.now();
@@ -384,7 +427,7 @@
         lastLoud = now; speechMs += dt;
         if (speechMs > 300 && !heard) {
           heard = true;
-          label.textContent = cfg.stilleBeendetNachMs > 0 ? "Ich höre zu …" : "Tippe auf „Fertig gesprochen“, wenn du fertig bist";
+          label.textContent = cfg.stilleBeendetNachMs > 0 ? t("sprechAktiv") : t("fertigHinweis");
         }
       }
       self.classList.toggle("speaking", now < speakingUntil);
@@ -490,7 +533,7 @@
     if (!byUser) hangupTone();
 
     const duration = Date.now() - c.started;
-    $("end-duration").textContent = (byUser ? "Aufgelegt · " : "") + fmtTime(duration);
+    $("end-duration").textContent = (byUser ? t("aufgelegt") + " · " : "") + fmtTime(duration);
     show("end");
 
     c.log.anrufId = c.id;

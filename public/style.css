@@ -246,3 +246,17 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* jede Teilfrage als eigener Absatz mit kleinem Abstand */
 #listening .question .q-part { display: block; }
 #listening .question .q-part + .q-part { margin-top: .55em; }
+
+/* Sprachumschalter DE | EN (Startbildschirm, oben rechts) */
+.lang-switch {
+  position: absolute; top: calc(var(--safe-top) + 20px); right: 20px;
+  display: flex; padding: 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+}
+.lang-switch[hidden] { display: none; }
+.lang-switch button {
+  min-width: 56px; padding: 10px 16px; border-radius: 999px;
+  font-size: 16px; font-weight: 600; letter-spacing: .06em; color: var(--muted);
+  transition: background .2s, color .2s;
+}
+.lang-switch button.active { background: rgba(255, 255, 255, .92); color: #0b1020; }
