@@ -9,6 +9,23 @@
 
   const $ = (id) => document.getElementById(id);
   const video = $("video");
+
+  /** Video selbst einpassen: Querformat = bildschirmfüllend (Ränder werden abgeschnitten),
+   *  Hochformat = ganzes Video sichtbar. Element bekommt exakt das Seitenverhältnis des Videos. */
+  function layoutVideo() {
+    const box = $("screen-call"), W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight;
+    if (!W || !H) return;
+    const ar = (video.videoWidth && video.videoHeight) ? video.videoWidth / video.videoHeight : 16 / 9;
+    const fill = W >= H;                                   // quer → füllen, hoch → einpassen
+    let w = W, h = W / ar;
+    if (fill ? h < H : h > H) { h = H; w = H * ar; }
+    const s = video.style;
+    s.width = Math.round(w) + "px"; s.height = Math.round(h) + "px";
+    s.left = Math.round((W - w) / 2) + "px"; s.top = Math.round((H - h) / 2) + "px";
+  }
+  ["loadedmetadata", "resize", "playing"].forEach((ev) => video.addEventListener(ev, layoutVideo));
+  window.addEventListener("resize", layoutVideo);
+  window.addEventListener("orientationchange", () => setTimeout(layoutVideo, 200));
   const selfVideo = $("self-video");
 
   let config = null;
@@ -29,6 +46,7 @@
   };
 
   function show(screen) {
+    if (screen === "call") requestAnimationFrame(layoutVideo);
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + screen));
   }
 
@@ -305,6 +323,7 @@
       if (video.error || !video.src.endsWith(src)) video.src = src;
       video.currentTime = 0;
       video.muted = false;
+      layoutVideo();
       const p = video.play();
       if (p) p.catch((e) => {
         // Ton blockiert? Notfalls stumm weiterspielen, damit der Ablauf nicht hängen bleibt.

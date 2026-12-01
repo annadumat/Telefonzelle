@@ -93,9 +93,16 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 /* ---------- Gespräch ---------- */
 #screen-call { padding: 0; background: #000; justify-content: flex-end; }
-#video, #placeholder {
+#placeholder {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; background: #000;
+  background: #000;
+}
+/* Größe und Position des Videos setzt app.js (layoutVideo) in Pixeln, passend zum
+   Seitenverhältnis – Safari muss nichts mehr einpassen (object-fit verursachte auf dem
+   iPad sporadisch ein zu stark vergrößertes Video). */
+#video {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  object-fit: fill; background: #000;
 }
 #listening {
   position: absolute; inset: 0;
@@ -225,10 +232,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 
 
-/* Hochformat: Querformat-Videos vollständig zeigen, damit eingebrannte Untertitel nicht abgeschnitten werden */
-@media (orientation: portrait) {
-  #video { object-fit: contain; }
-}
+/* Hochformat: Video vollständig (siehe layoutVideo in app.js), Querformat: bildschirmfüllend */
 
 /* Querformat: Auflegen-Knopf in die Ecke, damit er keine Untertitel in der Bildmitte verdeckt */
 @media (orientation: landscape) {
