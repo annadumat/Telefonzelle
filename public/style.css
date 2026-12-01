@@ -15,6 +15,7 @@
 
 html, body {
   height: 100%;
+  touch-action: manipulation;   /* kein Doppeltipp-Zoom (iOS) */
   background: var(--bg);
   color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
