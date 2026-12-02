@@ -96,8 +96,7 @@ verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-
 ## Passwort der Export-Seite
 
 In `public/config.json` steht unter `adminPasswort` nur ein **verschlüsselter Prüfwert**
-(PBKDF2-SHA-256 mit Salt), nicht das Passwort selbst. Die Website und das öffentliche Repo
-verraten es nicht. Das Passwort bekommt man vom Team, es steht bewusst nirgends im Repo.
+(PBKDF2-SHA-256 mit Salt), nicht das Passwort selbst. Das Passwort bekommt man vom Team.
 Hinweis: Kurze PINs (z. B. vier Ziffern) lassen sich aus dem öffentlichen Eintrag durch
 Ausprobieren herausfinden; mehr Schutz bietet ein längeres Passwort (Wörter + Zahlen).
 
