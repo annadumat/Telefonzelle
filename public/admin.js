@@ -11,21 +11,62 @@
   const fmtBytes = (b) => b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.round(b / 1e3) + " KB";
   const fmtSession = (id) => { const m = /^(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/.exec(id); return m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : id; };
 
-  // ---------------------------------------------------------------- PIN
+  // ---------------------------------------------------------------- Passwort
+  // In config.json steht nur ein Prüfwert (PBKDF2-SHA-256 mit Salt), nie das Passwort selbst.
+  const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  async function derive(passwort, saltBytes, iterationen) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(passwort), "PBKDF2", false, ["deriveBits"]);
+    return crypto.subtle.deriveBits({ name: "PBKDF2", salt: saltBytes, iterations: iterationen, hash: "SHA-256" }, key, 256);
+  }
+
   async function checkPin() {
-    let pin = "";
-    try { pin = String((await (await fetch("config.json")).json()).adminPin || ""); } catch (_) {}
-    if (!pin) return;   // PIN wird bei jedem Öffnen der Export-Seite abgefragt
+    let cfg = null;
+    try { cfg = (await (await fetch("config.json")).json()).adminPasswort; } catch (_) {}
     $("pin").hidden = false;
+    // Ohne gültigen Eintrag bleibt die Seite gesperrt (nie "offen", wenn config.json fehlt).
+    if (!cfg || !cfg.hash || !cfg.salt || !cfg.iterationen || !(window.crypto && crypto.subtle)) {
+      $("pin-input").disabled = true;
+      $("pin-msg").textContent = "Export-Seite gesperrt: kein gültiges Passwort in config.json (adminPasswort) oder Seite nicht über HTTPS geöffnet.";
+      return new Promise(() => {});
+    }
     $("pin-input").focus();
     await new Promise((resolve) => {
-      $("pin-form").addEventListener("submit", (e) => {
+      $("pin-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if ($("pin-input").value === pin) { $("pin-input").value = ""; $("pin").hidden = true; resolve(); }
-        else { $("pin-msg").textContent = "Falsche PIN"; $("pin-input").value = ""; }
+        const btn = $("pin-form").querySelector("button");
+        btn.disabled = true; $("pin-msg").textContent = "Prüfe …";
+        let ok = false;
+        try { ok = b64(await derive($("pin-input").value, unb64(cfg.salt), cfg.iterationen)) === cfg.hash; } catch (_) {}
+        btn.disabled = false;
+        if (ok) { $("pin-input").value = ""; $("pin-msg").textContent = ""; $("pin").hidden = true; resolve(); }
+        else { $("pin-msg").textContent = "Falsches Passwort"; $("pin-input").value = ""; $("pin-input").focus(); }
       });
     });
   }
+
+  /** Generator: erzeugt aus einem neuen Passwort den Eintrag für config.json. */
+  function setupPasswortGenerator() {
+    $("pw-make").onclick = async () => {
+      const a = $("pw-new").value, bb = $("pw-new2").value, out = $("pw-out"), msg = $("pw-msg");
+      out.hidden = true; $("pw-copy").hidden = true;
+      if (a.length < 8) { msg.textContent = "Bitte mindestens 8 Zeichen (Buchstaben und Zahlen)."; return; }
+      if (a !== bb) { msg.textContent = "Die beiden Eingaben stimmen nicht überein."; return; }
+      msg.textContent = "Erzeuge …";
+      const salt = crypto.getRandomValues(new Uint8Array(16)), it = 310000;
+      const hash = b64(await derive(a, salt, it));
+      out.textContent = `"adminPasswort": { "salt": "${b64(salt)}", "iterationen": ${it}, "hash": "${hash}" },`;
+      out.hidden = false; $("pw-copy").hidden = false;
+      $("pw-new").value = $("pw-new2").value = "";
+      msg.textContent = "Diese Zeile in public/config.json die bisherige Zeile \"adminPasswort\" ersetzen lassen (siehe README).";
+    };
+    $("pw-copy").onclick = async () => {
+      try { await navigator.clipboard.writeText($("pw-out").textContent); $("pw-msg").textContent = "Kopiert ✓"; }
+      catch (_) { $("pw-msg").textContent = "Kopieren nicht möglich – bitte Text markieren und kopieren."; }
+    };
+  }
+  setupPasswortGenerator();
 
   // ---------------------------------------------------------------- Aufnahmen auf dem Laptop (server.py)
   async function loadServer() {

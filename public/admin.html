@@ -53,14 +53,16 @@
     #pin { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; z-index: 10; }
     #pin[hidden] { display: none; }
     #pin form { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-    #pin input { font-size: 28px; text-align: center; letter-spacing: .3em; width: 200px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    .pw { font: inherit; font-size: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); min-width: 240px; }
+    .pw-out { white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Menlo, monospace; font-size: 13px; user-select: all; -webkit-user-select: all; }
+    #pin input { font-size: 22px; text-align: center; width: min(320px, 80vw); padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
   </style>
 </head>
 <body>
   <div id="pin" hidden>
     <form id="pin-form">
       <h1>Export</h1>
-      <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <input id="pin-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passwort">
       <button class="primary" type="submit">Öffnen</button>
       <a class="btn" href="./">Zurück</a>
       <p class="note" id="pin-msg"></p>
@@ -112,6 +114,18 @@
     wenn du auf „Exportierte löschen“ tippst.
   </p>
 
+  <h2>Passwort ändern</h2>
+  <p class="note">Das Passwort steht nirgends im Klartext. Hier erzeugst du für ein neues Passwort den
+    verschlüsselten Eintrag, der in <b>public/config.json</b> eingetragen wird (Anleitung in der README).</p>
+  <div class="actions" style="align-items:center">
+    <input id="pw-new" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Neues Passwort (mind. 8 Zeichen)" class="pw">
+    <input id="pw-new2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Wiederholen" class="pw">
+    <button id="pw-make">Eintrag erzeugen</button>
+  </div>
+  <pre id="pw-out" class="panel pw-out" hidden></pre>
+  <div class="actions"><button id="pw-copy" hidden>Kopieren</button></div>
+  <p class="note" id="pw-msg"></p>
+
   <h2>Offline</h2>
   <div class="actions">
     <button id="btn-refresh">Videos &amp; Seite neu laden (braucht Internet)</button>
@@ -127,8 +141,8 @@
   <div class="actions" style="margin:0 0 12px"><button class="danger" id="btn-del-empty" hidden></button></div>
   <div id="calls"><p class="empty">Lade …</p></div>
 
-  <script src="version.js?v=35"></script>
-  <script src="storage.js?v=35"></script>
-  <script src="admin.js?v=35"></script>
+  <script src="version.js?v=36"></script>
+  <script src="storage.js?v=36"></script>
+  <script src="admin.js?v=36"></script>
 </body>
 </html>

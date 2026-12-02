@@ -15,7 +15,7 @@
 
   "aufnahme": "audio",
   "speichern": "auto",
-  "adminPin": "2036",
+  "adminPasswort": { "salt": "/GqmqXpGU59d9YCS1iFy/w==", "iterationen": 310000, "hash": "7Ucl6wN934uV3sLtab219EY/4PufIqt9DmgeFitJSh0=" },
 
   "verbindungston": "aus",
   "verbindenSekunden": 3,
