@@ -51,7 +51,7 @@
     $("pw-make").onclick = async () => {
       const a = $("pw-new").value, bb = $("pw-new2").value, out = $("pw-out"), msg = $("pw-msg");
       out.hidden = true; $("pw-copy").hidden = true;
-      if (a.length < 8) { msg.textContent = "Bitte mindestens 8 Zeichen (Buchstaben und Zahlen)."; return; }
+      if (a.length < 4) { msg.textContent = "Bitte mindestens 4 Zeichen."; return; }
       if (a !== bb) { msg.textContent = "Die beiden Eingaben stimmen nicht überein."; return; }
       msg.textContent = "Erzeuge …";
       const salt = crypto.getRandomValues(new Uint8Array(16)), it = 310000;
@@ -59,7 +59,8 @@
       out.textContent = `"adminPasswort": { "salt": "${b64(salt)}", "iterationen": ${it}, "hash": "${hash}" },`;
       out.hidden = false; $("pw-copy").hidden = false;
       $("pw-new").value = $("pw-new2").value = "";
-      msg.textContent = "Diese Zeile in public/config.json die bisherige Zeile \"adminPasswort\" ersetzen lassen (siehe README).";
+      msg.textContent = "Diese Zeile in public/config.json die bisherige Zeile \"adminPasswort\" ersetzen lassen (siehe README)." +
+        (a.length < 8 ? " Hinweis: Kurze Passwörter lassen sich aus dem öffentlichen Eintrag durch Ausprobieren herausfinden." : "");
     };
     $("pw-copy").onclick = async () => {
       try { await navigator.clipboard.writeText($("pw-out").textContent); $("pw-msg").textContent = "Kopiert ✓"; }

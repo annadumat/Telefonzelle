@@ -97,8 +97,9 @@ verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-
 
 In `public/config.json` steht unter `adminPasswort` nur ein **verschlüsselter Prüfwert**
 (PBKDF2-SHA-256 mit Salt), nicht das Passwort selbst. Die Website und das öffentliche Repo
-verraten es also nicht – vorausgesetzt, es ist **lang genug** (mind. 8 Zeichen, besser
-Wörter + Zahlen). Kurze PINs ließen sich durch Ausprobieren trotzdem herausfinden.
+verraten es nicht auf den ersten Blick. Aktuelles Passwort: **`2036`**.
+Hinweis: Kurze PINs wie `2036` lassen sich aus dem öffentlichen Eintrag durch Ausprobieren
+herausfinden; mehr Schutz bietet ein längeres Passwort (Wörter + Zahlen).
 
 **Passwort ändern:**
 1. Export-Seite öffnen (mit dem bisherigen Passwort) → Abschnitt **„Passwort ändern“**.
