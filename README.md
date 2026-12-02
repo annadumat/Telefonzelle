@@ -68,7 +68,7 @@ Während einer Antwort:
 
 ### Export
 1. Auf dem Startbildschirm **5× auf die Uhrzeit oben tippen** → Export-Seite,
-   **PIN `2036`** (wird jedes Mal abgefragt; änderbar in `config.json` → `adminPin`).
+   **Passwort** eingeben (wird jedes Mal abgefragt; siehe „Passwort der Export-Seite“).
 2. **„Neue exportieren“** → **„Teilen / AirDrop / In Dateien sichern“**.
    Ergebnis ist eine ZIP-Datei mit einem Ordner pro Anruf:
    ```
@@ -92,6 +92,24 @@ verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-
 (statt aufzulegen), fehlt nur diese eine Antwort.
 
 ---
+
+## Passwort der Export-Seite
+
+In `public/config.json` steht unter `adminPasswort` nur ein **verschlüsselter Prüfwert**
+(PBKDF2-SHA-256 mit Salt), nicht das Passwort selbst. Die Website und das öffentliche Repo
+verraten es also nicht – vorausgesetzt, es ist **lang genug** (mind. 8 Zeichen, besser
+Wörter + Zahlen). Kurze PINs ließen sich durch Ausprobieren trotzdem herausfinden.
+
+**Passwort ändern:**
+1. Export-Seite öffnen (mit dem bisherigen Passwort) → Abschnitt **„Passwort ändern“**.
+2. Neues Passwort zweimal eingeben → **„Eintrag erzeugen“** → **„Kopieren“**.
+3. Auf GitHub `public/config.json` bearbeiten (Stift-Symbol) und die ganze Zeile
+   `"adminPasswort": { … },` durch die kopierte Zeile ersetzen → **Commit** auf `main`.
+4. Nach ca. 1 Minute ist das neue Passwort aktiv (iPad mit WLAN öffnen).
+
+Das Passwort selbst nirgends notieren, wo andere es lesen können (nicht im Repo, nicht in
+GitHub-Kommentaren). Kann `config.json` nicht geladen werden oder fehlt der Eintrag, bleibt
+die Export-Seite gesperrt.
 
 ## Änderungen veröffentlichen
 
@@ -138,7 +156,7 @@ H.264 + AAC, „Web Optimized“**. Große Dateien vorher verkleinern:
 | `anrufer.name` / `untertitel` / `bild` | Anzeige auf Start-, Verbindungs- und Endbildschirm (Untertitel je Sprache) | Melo / „Anruf aus dem Jahr 2036“ / `melo.jpg` |
 | `aufnahme` | `"audio"` (nur Ton) oder `"video"` (Kamera + Ton) | `audio` |
 | `speichern` | `"auto"`, `"geraet"` (iPad) oder `"server"` (Laptop) | `auto` |
-| `adminPin` | PIN der Export-Seite | `2036` |
+| `adminPasswort` | verschlüsselter Prüfwert des Export-Passworts (nicht das Passwort selbst) | – |
 | `verbindungston` | `"aus"`, `"rauschen"` oder `"klingeln"` beim Verbindungsaufbau | `aus` |
 | `verbindenSekunden` | Dauer des Verbindungsbildschirms | `3` |
 | `klingelnSekunden` / `klingelnAnzahl` | nur bei `verbindungston: "klingeln"` | – |
@@ -185,7 +203,7 @@ Vor dem Einsatz mit der Datenschutzstelle klären:
 - Umgang mit **Minderjährigen** (unter 16).
 - **Löschfrist** und **sicherer Ablageort** der exportierten ZIP-Dateien.
 - Ggf. Weiterverarbeitung (Transkription, Veröffentlichung) gesondert erwähnen.
-- Die PIN steht im öffentlichen Repo; wirksamer Schutz ist Geführter Zugriff + Gerätecode.
+- Das Export-Passwort steht nur verschlüsselt im Repo; wirksamer Schutz ist zusätzlich Geführter Zugriff + Gerätecode.
 
 ---
 
