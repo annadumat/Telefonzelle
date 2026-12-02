@@ -1,182 +1,229 @@
 # Telefonzelle – Anruf in die Zukunft
 
-Eine Website, die einen (Video-)Anruf mit einem Avatar aus der Zukunft simuliert.
+Eine Web-App für das iPad, die einen Videoanruf mit **Melo aus dem Jahr 2036** simuliert.
+Besucher nehmen den Anruf an, hören Melo zu und beantworten drei Fragen. Die Antworten
+werden als Tonaufnahmen gespeichert. Die App läuft **offline** und auf **Deutsch und Englisch**.
+
+**Adresse:** https://annadumat.github.io/Telefonzelle/
+
+## Ablauf eines Anrufs
 
 ```
-[Anrufen] → Klingeln → Video 1 (Begrüßung + Frage 1) → du sprichst (Aufnahme)
-          → Video 2 (Reaktion + Frage 2) → du sprichst (Aufnahme)
-          → Video 3 (Verabschiedung) → "Anruf beendet" → zurück zum Start
+Startbildschirm (DE | EN wählen)  →  [Annehmen]
+  → „Verbindung durch die Zeit wird aufgebaut …“ (3 s, still)
+  → Video 1: Einführung + Frage 1  →  Besucher antwortet (Aufnahme 01_antwort)
+  → Video 2: Frage 2               →  Besucher antwortet (Aufnahme 02_antwort)
+  → Video 3: Frage 3               →  Besucher antwortet (Aufnahme 03_antwort)
+  → Video 4: Verabschiedung
+  → „Anruf beendet“ (5 s)  →  zurück zum Startbildschirm
 ```
 
-Auflegen geht jederzeit (roter Knopf). Eine angefangene Aufnahme wird dann als
+Während einer Antwort:
+- Oben steht **„Melo hört zu …“** mit Melos Foto und darunter die **Frage** (jede Teilfrage
+  in einem eigenen Absatz).
+- Die **„Du“-Kachel** rechts leuchtet **grün**, sobald jemand spricht; der Balken zeigt die
+  Lautstärke.
+- Hinweis: *„Nimm dir Zeit, du kannst jetzt ganz in Ruhe deine Antwort formulieren!“*,
+  sobald gesprochen wird: *„Tippe auf ‚Fertig gesprochen‘, wenn du fertig bist“*.
+- Eine Antwort endet **nur** durch **„Fertig gesprochen“** oder **Auflegen**. Es gibt
+  **kein Zeitlimit** und **kein automatisches Weiter** bei Stille.
+
+**Auflegen** (roter Knopf) geht jederzeit. Eine angefangene Antwort wird dann als
 `…_abgebrochen` gespeichert.
 
-Es gibt zwei Betriebsarten, die Seite erkennt automatisch, welche gerade gilt:
+---
 
-| | **Nur iPad** (empfohlen, wenig Hardware) | **Mit Laptop-Server** |
+## Einrichtung auf dem iPad (einmalig, mit WLAN)
+
+1. In **Safari** https://annadumat.github.io/Telefonzelle/ öffnen.
+2. Teilen-Symbol → **„Zum Home-Bildschirm“** (falls angeboten: „Als Web-App öffnen“
+   einschalten) → **Hinzufügen**.
+3. Ab jetzt **immer das Icon auf dem Home-Bildschirm** benutzen, nicht Safari – die
+   beiden haben getrennte Speicher.
+4. Einen Testanruf machen und das **Mikrofon erlauben**.
+5. Export-Seite öffnen (siehe unten) und warten, bis dort **„offline bereit: ja“** und die
+   aktuelle **Version** stehen. Die Videos sind zusammen ca. 75 MB groß.
+6. Danach kann das WLAN aus sein.
+
+### Ausstellungsbetrieb
+- **Geführter Zugriff** (Einstellungen → Bedienungshilfen → Geführter Zugriff) mit eigenem
+  Code: Besucher kommen nicht aus der App. Starten/Beenden: 3× Seiten- bzw. Home-Taste.
+- **Gerätecode** am iPad setzen.
+- **Automatische Sperre: Nie** (Einstellungen → Anzeige & Helligkeit), iPad am Strom.
+- Stummschalter aus, Lautstärke hoch. **Kein Bluetooth-Kopfhörer** (siehe Fehlersuche).
+- Am besten im **Querformat** aufstellen.
+
+---
+
+## Aufnahmen: Speicherung und Export
+
+### Wie gespeichert wird
+- Aufgenommen wird **nur Ton** (auf dem iPad als `.m4a`, AAC).
+- Jede Antwort wird **sofort nach dem Ende** dauerhaft im Speicher der App auf dem iPad
+  abgelegt (IndexedDB). Neustart, leerer Akku oder Offline-Betrieb schaden ihr nicht.
+- Zu jedem Anruf wird ein Protokoll `anruf.json` gespeichert: Zeitpunkt, Dauer, Sprache,
+  aufgelegt ja/nein, Start/Ende jeder Aufnahme.
+- Beim ersten Anruf bittet die App iOS, ihren Speicher zu schützen
+  (Export-Seite → „Speicher geschützt“).
+
+### Export
+1. Auf dem Startbildschirm **5× auf die Uhrzeit oben tippen** → Export-Seite,
+   **PIN `2036`** (wird jedes Mal abgefragt; änderbar in `config.json` → `adminPin`).
+2. **„Neue exportieren“** → **„Teilen / AirDrop / In Dateien sichern“**.
+   Ergebnis ist eine ZIP-Datei mit einem Ordner pro Anruf:
+   ```
+   telefonzelle_2026-12-02_18-00.zip
+     2026-12-02_10-15-03/
+       01_antwort.m4a
+       02_antwort.m4a
+       03_antwort.m4a
+       anruf.json
+   ```
+3. Danach sind die Aufnahmen als *exportiert* markiert. **„Exportierte löschen“** gibt den
+   Speicher frei – ohne diesen Schritt wird nie etwas gelöscht.
+
+Weitere Funktionen der Export-Seite: Aufnahmen anhören und einzeln teilen, einzelne Anrufe
+löschen, **„Anrufe ohne Aufnahme löschen“**, Offline-Status, **„Videos & Seite neu laden“**,
+**„App zurücksetzen“** (leert nur den Offline-Speicher, Aufnahmen bleiben).
+
+⚠️ **Regelmäßig exportieren** (z. B. jeden Abend). Nicht exportierte Aufnahmen gehen
+verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-Daten von
+`annadumat.github.io` gelöscht werden. Wird die App **mitten im Sprechen geschlossen**
+(statt aufzulegen), fehlt nur diese eine Antwort.
+
+---
+
+## Änderungen veröffentlichen
+
+1. Änderungen auf einem Branch machen, Pull Request auf `main`, mergen.
+2. GitHub Actions veröffentlicht `public/` automatisch auf GitHub Pages
+   (Workflow `.github/workflows/pages.yml`, dauert ca. 1 Minute).
+   Falls mehrere Läufe fehlgeschlagen sind: **nur den neuesten** neu starten.
+3. iPad mit WLAN öffnen – die App erkennt die neue Version und lädt sich einmal selbst neu.
+   Kontrolle auf der Export-Seite: neue **Versionsnummer** und „offline bereit: ja“.
+
+**Bei jeder Änderung an `public/` die Version erhöhen** (sonst behalten Geräte die alte):
+- `public/version.js` → `TZ_VERSION`
+- `public/index.html` und `public/admin.html` → alle `?v=…`
+- `public/sw.js` → `CACHE = "telefonzelle-v…"`
+
+---
+
+## Videos austauschen
+
+- Deutsch: `public/videos/01_melo.mp4` … `04_melo.mp4`
+- Englisch: `public/videos/en/01_melo.mp4` … `04_melo.mp4`
+
+Gleicher Dateiname = einfach ersetzen (dann Version erhöhen). Format: **MP4, 1920 × 1080,
+H.264 + AAC, „Web Optimized“**. Große Dateien vorher verkleinern:
+
+- **HandBrake:** Preset „Fast 1080p30“ → Video: **RF 24** → Zusammenfassung:
+  **„Web Optimized“** → Start.
+- **ffmpeg:**
+  ```bash
+  ffmpeg -i Telefonzelle_1_final.mp4 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart 01_melo.mp4
+  ```
+
+Über die GitHub-Website lassen sich nur Dateien **bis 25 MB** hochladen.
+Ändern sich die Fragen im Video, auch den Fragetext in `config.json` anpassen (DE und EN).
+
+---
+
+## Einstellungen (`public/config.json`)
+
+| Feld | Bedeutung | aktuell |
 |---|---|---|
-| Geräte | nur das iPad | iPad + Laptop (oder nur Laptop) |
-| Internet | nur einmal zum Einrichten / Aktualisieren | nie |
-| Aufnahmen liegen | auf dem iPad, Export per AirDrop / Dateien-App | direkt als Dateien auf dem Laptop |
+| `jahr` | Jahreszahl neben der Uhr | `2036` |
+| `sprachen` / `standardSprache` | Sprachen im Umschalter / Sprache beim ersten Start | `de`, `en` / `de` |
+| `anrufer.name` / `untertitel` / `bild` | Anzeige auf Start-, Verbindungs- und Endbildschirm (Untertitel je Sprache) | Melo / „Anruf aus dem Jahr 2036“ / `melo.jpg` |
+| `aufnahme` | `"audio"` (nur Ton) oder `"video"` (Kamera + Ton) | `audio` |
+| `speichern` | `"auto"`, `"geraet"` (iPad) oder `"server"` (Laptop) | `auto` |
+| `adminPin` | PIN der Export-Seite | `2036` |
+| `verbindungston` | `"aus"`, `"rauschen"` oder `"klingeln"` beim Verbindungsaufbau | `aus` |
+| `verbindenSekunden` | Dauer des Verbindungsbildschirms | `3` |
+| `klingelnSekunden` / `klingelnAnzahl` | nur bei `verbindungston: "klingeln"` | – |
+| `sprechen.stilleBeendetNachMs` | Antwort endet nach so viel Stille; `0` = aus | `0` |
+| `sprechen.maxDauerMs` | Höchstdauer einer Antwort; `0` = unbegrenzt | `0` |
+| `sprechen.keineSpracheAbbruchMs` | weiter, wenn gar nicht gesprochen wird; `0` = aus | `0` |
+| `sprechen.lautstaerkeSchwelle` | ab welchem Pegel „spricht“ erkannt wird (grüne Kachel) | `0.035` |
+| `mikrofonDauerhaftOffen` | Mikrofon bleibt offen → iPad fragt nur einmal nach Erlaubnis | `true` |
+| `mikrofonNurBeimSprechen` | Mikrofon nur während der Aufnahmen öffnen | `false` |
+| `standbildDatei` | rundes Bild bei „Melo hört zu …“ | `melo.jpg` |
+| `ablauf` | Videos (je Sprache), `danachAufnehmen`, `aufnahmeName`, `frage` (je Sprache; nach jedem „?“ neuer Absatz) | 4 Schritte |
+| `endbildschirmSekunden` | Dauer von „Anruf beendet“ | `5` |
+
+Oberflächentexte (Annehmen, Hinweise, Knöpfe …) stehen in `public/i18n.js` (DE und EN).
+
+> ⚠️ Nach Änderungen am Verbindungston auf dem iPad **mit Ton testen**: Mit dem Rauschen lief
+> Melo auf dem iPad stumm; seit `"aus"` funktioniert es.
 
 ---
 
-## Variante 1: Nur iPad (offline, ohne Laptop)
+## Fehlersuche
 
-Die Seite wird **einmal** über eine HTTPS-Adresse geladen und als App auf den
-Home-Bildschirm gelegt. Danach sind Seite und Videos auf dem iPad gespeichert und alles
-läuft ohne Internet. Die Aufnahmen bleiben auf dem iPad, bis du sie exportierst.
-
-### Einrichten (einmalig, mit Internet)
-
-1. **Seite veröffentlichen.** Zwei Möglichkeiten:
-   - **GitHub Pages:** Im Repo unter *Settings → Pages → Source* „GitHub Actions“ wählen.
-     Bei jedem Push auf `main` wird der Ordner `public/` automatisch veröffentlicht
-     (Workflow `.github/workflows/pages.yml`). Für private Repos braucht GitHub Pages
-     einen bezahlten Plan.
-   - **Netlify Drop:** https://app.netlify.com/drop öffnen und den Ordner `public/`
-     hineinziehen (kostenloses Konto anlegen, sonst wird die Seite nach kurzer Zeit wieder
-     gelöscht).
-
-   ⚠️ Die Videos sind dann für jeden mit dem Link abrufbar (die Aufnahmen **nicht**, die
-   verlassen das iPad nie).
-2. Auf dem iPad die Adresse in **Safari** öffnen → Teilen → **„Zum Home-Bildschirm“**.
-3. Die App vom Home-Bildschirm starten (nicht in Safari, die beiden haben getrennte
-   Speicher!) und einmal einen Testanruf machen → Mikrofon erlauben.
-4. Export-Seite öffnen (siehe unten) und prüfen: **„offline bereit: ja“**.
-5. Ab jetzt kann das WLAN aus sein.
-
-### Aufnahmen exportieren
-
-- Auf dem Startbildschirm **5× schnell auf die Uhrzeit oben tippen** → Export-Seite
-  (PIN: `2036`, änderbar in `config.json` → `adminPin`).
-- **„Neue exportieren“** → **„Teilen / AirDrop / In Dateien sichern“**. Du bekommst eine
-  ZIP-Datei mit einem Ordner pro Anruf (Aufnahmen + `anruf.json`).
-- Danach sind die Aufnahmen als *exportiert* markiert. **„Exportierte löschen“** gibt
-  den Speicher wieder frei. Ohne diesen Schritt wird nie etwas gelöscht.
-- Einzelne Aufnahmen kann man dort auch direkt anhören und einzeln teilen.
-
-**Tipp:** Exportiere regelmäßig (z. B. jeden Abend). Solange die Aufnahmen nur auf dem
-iPad liegen, gehen sie verloren, wenn die Home-Bildschirm-App gelöscht wird oder unter
-*Einstellungen → Safari → Websitedaten* die Daten entfernt werden.
-
-### Videos oder Texte ändern
-
-Dateien in `public/` austauschen, neu veröffentlichen, dann auf dem iPad (mit Internet)
-in der Export-Seite **„Videos & Seite neu laden“** tippen.
+| Problem | Ursache / Lösung |
+|---|---|
+| iPad zeigt alte Version | Seite zweimal öffnen; sonst Export-Seite → „Videos & Seite neu laden“ bzw. „App zurücksetzen“ (mit WLAN). Versionsnummer prüfen. |
+| Melo ohne Ton | Stummschalter, Lautstärke, Bluetooth prüfen. `verbindungston` auf `"aus"` lassen. |
+| Ton kommt mit AirPods aus dem Lautsprecher | Bekannt: Bei offenem Mikrofon schaltet iOS in einen Telefonat-Modus. Ohne Kopfhörer oder mit Kabel-Kopfhörer betreiben. |
+| Mikrofon-Abfrage bei jedem Anruf | `mikrofonDauerhaftOffen: true` lassen. Nach einem Neustart der App fragt iOS einmal neu. |
+| Video wirkt vergrößert | Seit Version 34 behoben (App passt das Video selbst ein). Falls es wieder auftritt: Screenshot, welches Video, welche Sprache. |
+| Export-Seite geht nicht auf | 5 Tipps innerhalb von 3 Sekunden auf die Uhrzeit oben (ab Version 35 auch schnell). |
 
 ---
 
-## Variante 2: Mit Laptop-Server
+## Datenschutz (Hinweise, keine Rechtsberatung)
 
-Nur Python 3 nötig, keine Installation, kein Internet.
+Technisch:
+- Die App sendet **keine Daten an Dritte** (kein Tracking, keine externen Dienste).
+  Aufnahmen bleiben auf dem iPad, bis sie exportiert werden.
+- Es wird nur **Ton** aufgenommen; Namen o. Ä. werden nicht abgefragt.
 
-**Laptop ist selbst das Gerät:**
+Vor dem Einsatz mit der Datenschutzstelle klären:
+- **Information und Einwilligung** der Besucher vor der Aufnahme (Verantwortliche, Zweck,
+  Speicherdauer, Rechte) – z. B. Hinweisschild und/oder Hinweis in der App.
+- Umgang mit **Minderjährigen** (unter 16).
+- **Löschfrist** und **sicherer Ablageort** der exportierten ZIP-Dateien.
+- Ggf. Weiterverarbeitung (Transkription, Veröffentlichung) gesondert erwähnen.
+- Die PIN steht im öffentlichen Repo; wirksamer Schutz ist Geführter Zugriff + Gerätecode.
+
+---
+
+## Alternative: Laptop als Server (optional)
+
+Nur Python 3 nötig. Aufnahmen landen dann direkt als Dateien auf dem Laptop.
 
 ```bash
 python3 server.py
 ```
 
-Dann `http://localhost:8000` öffnen.
-
-**iPad / Handy als Gerät, Laptop als Server** (selbes WLAN, z. B. Hotspot des Laptops):
+→ `http://localhost:8000` (Laptop als Gerät). Für iPad im selben WLAN:
 
 ```bash
 python3 server.py --https
 ```
 
-Auf dem iPad die angezeigte `https://…:8443`-Adresse öffnen, die Zertifikatswarnung
-bestätigen („Details einblenden“ → „Diese Website besuchen“) und das Mikrofon erlauben.
-HTTPS ist nötig, weil Browser das Mikrofon sonst sperren. Das Zertifikat wird
-automatisch in `./cert` erzeugt. Ändert sich die IP des Laptops, den Ordner löschen.
+→ angezeigte `https://…:8443`-Adresse öffnen, Zertifikatswarnung bestätigen.
 
-Aufnahmen landen dann direkt auf dem Laptop:
-
-```
-recordings/2026-11-03_14-05-22/
-  01_antwort.m4a      ← Original aus dem Browser (.m4a/.mp4 bei Safari, .webm bei Chrome)
-  01_antwort.mp3      ← überall abspielbare Kopie (wenn ffmpeg installiert ist)
-  anruf.json          ← Zeitstempel, Dauer, aufgelegt ja/nein …
-```
-
-Abschalten der MP3/MP4-Kopien: `python3 server.py --ohne-konvertierung`.
-Auf der Export-Seite (5× auf die Uhr tippen) kann man die Aufnahmen vom Laptop außerdem
-direkt anhören und herunterladen.
-Fällt der Server während eines Anrufs aus, speichert die Seite auf dem Gerät
-(Export dann wie in Variante 1).
+Aufnahmen liegen in `recordings/<Datum_Uhrzeit>/` (Original + MP3-Kopie, falls ffmpeg
+installiert ist). Fällt der Server aus, speichert die App auf dem Gerät.
 
 ---
-
-## Eigene Videos einsetzen
-
-Videos nach `public/videos/` legen und in `public/config.json` eintragen. Aktuell sind die
-vier Melo-Videos `01_melo.mp4` bis `04_melo.mp4` eingetragen. Fehlt eine Datei, zeigt die Seite einen
-Platzhalter-Bildschirm mit Countdown.
-
-Empfohlenes Format: **MP4, H.264 + AAC**, möglichst klein (720p reicht auf dem iPad):
-
-```bash
-ffmpeg -i mein_video.mov -vf scale=-2:720 -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/videos/01_begruessung_frage1.mp4
-```
-
-Tipps:
-- Am Ende jedes Fragevideos 1–2 s „zuhören“ lassen (leicht nicken), denn das letzte
-  Bild bleibt während der Aufnahme stehen.
-- Die Videos sind vorproduziert, also die „Reaktionen“ allgemein formulieren
-  („Spannend, dass du das so siehst …“).
-
-## config.json
-
-| Feld | Bedeutung |
-|---|---|
-| `jahr` | Jahreszahl neben der Uhr auf dem Startbildschirm |
-| `sprachen` / `standardSprache` | verfügbare Sprachen (Umschalter DE/EN auf dem Startbildschirm) und Sprache beim ersten Start |
-| `anrufer.name / untertitel / bild` | Anzeige auf Start- und Anrufbildschirm |
-| `aufnahme` | `"audio"` (nur Ton) oder `"video"` (Kamera + Ton, mit Selbstansicht) |
-| `speichern` | `"auto"` (Server wenn vorhanden, sonst Gerät), `"geraet"` oder `"server"` |
-| `adminPin` | PIN für die Export-Seite (`""` = keine PIN) |
-| `verbindungston` | `"aus"` (still), `"rauschen"` (Funk-Rauschen) oder `"klingeln"` (Freizeichen) beim Verbindungsaufbau |
-| `verbindenSekunden` | Dauer des Verbindungsbildschirms, bevor Melo startet |
-| `klingelnSekunden` | wie lange es vor dem „Abnehmen“ klingelt (alternativ `klingelnAnzahl` für eine feste Zahl an Klingeltönen) |
-| `platzhalterSekunden` | Dauer des Platzhalters, wenn ein Video fehlt |
-| `sprechen.stilleBeendetNachMs` | so lange Stille nach dem Sprechen → Aufnahme endet; `0` = aus, dann nur per Knopf „Fertig gesprochen“ |
-| `sprechen.maxDauerMs` | maximale Länge einer Antwort in ms; `0` = unbegrenzt |
-| `sprechen.keineSpracheAbbruchMs` | sagt jemand gar nichts, geht es nach dieser Zeit (ms) weiter; `0` = aus |
-| `sprechen.lautstaerkeSchwelle` | ab welchem Pegel „Sprechen“ erkannt wird (passt sich zusätzlich ans Grundrauschen an) |
-| `mikrofonDauerhaftOffen` | `true`: Mikrofon bleibt nach dem ersten Erlauben offen, damit das iPad nicht bei jedem Anruf neu fragt (aufgenommen wird nur in den Sprechphasen) |
-| `mikrofonNurBeimSprechen` | `true`, falls auf iPhones der Videoton bei aktivem Mikrofon zu leise wird |
-| `standbildDatei` | festes Bild für das runde Standbild während man spricht (z. B. `melo.jpg`); leer lassen = automatisch aus dem Video |
-| `standbild` | Ausschnitt für das runde Standbild während man spricht: `mitteX` (horizontale Mitte des Kopfes, 0–1), `obenY` (oberer Rand, 0–1), `groesse` (Anteil der Videohöhe) |
-| `ablauf` | Liste der Videos; `danachAufnehmen: true` = danach darf gesprochen werden; `frage` = Text, der während der Aufnahme eingeblendet wird (nach jedem „?“ beginnt automatisch ein neuer Absatz) |
-
-Für mehr Fragen einfach weitere Einträge in `ablauf` ergänzen. Den Knopf
-**„Fertig gesprochen“** gibt es immer zusätzlich.
-
-## Ausstellungsbetrieb (iPad)
-
-- **Geführter Zugriff** (Einstellungen → Bedienungshilfen) sperrt das iPad auf die App.
-  Für den Export kurz beenden (3× Seitentaste).
-- Automatische Sperre aus, Lautstärke hoch, ggf. Kopfhörer oder Telefonhörer mit Mikrofon.
-- iPad am Strom lassen.
 
 ## Dateien
 
 ```
-public/            die Website (wird veröffentlicht bzw. von server.py ausgeliefert)
-  index.html, style.css, app.js   Anruf
-  admin.html, admin.js            Export-Seite
-  storage.js                      Speichern auf dem Gerät + ZIP
-  sw.js, manifest.webmanifest     Offline-Betrieb / Home-Bildschirm-App
-  config.json                     Ablauf & Einstellungen
-  videos/                         Avatar-Videos
-server.py          optionaler Laptop-Server (Python-Standardbibliothek)
+public/                     die App (wird auf GitHub Pages veröffentlicht)
+  index.html, style.css      Anruf-Oberfläche
+  app.js                     Ablauf, Aufnahme, Sprechanzeige, Video-Einpassung
+  i18n.js                    Oberflächentexte DE/EN
+  config.json                Ablauf, Fragen, Einstellungen
+  admin.html, admin.js       Export-Seite
+  storage.js                 Speichern auf dem iPad + ZIP-Export
+  sw.js, version.js          Offline-Betrieb und Versionsprüfung
+  manifest.webmanifest       Home-Bildschirm-App
+  melo.jpg                   Foto von Melo
+  videos/, videos/en/        Videos Deutsch / Englisch
+server.py                   optionaler Laptop-Server
+.github/workflows/pages.yml Veröffentlichung auf GitHub Pages
 ```
-
-## Mehrsprachigkeit (DE / EN)
-
-- Auf dem Startbildschirm oben rechts wählt man **DE** oder **EN**; die Wahl bleibt gespeichert.
-- Texte der Oberfläche stehen in `public/i18n.js`.
-- Untertitel, Fragen und Videos können in `config.json` je Sprache angegeben werden, z. B.
-  `"video": { "de": "videos/01_melo.mp4", "en": "videos/en/01_melo.mp4" }`.
-  Steht nur ein einzelner Wert da, gilt er für alle Sprachen.
-- Die Sprache jedes Anrufs steht in `anruf.json` (`"sprache"`) und auf der Export-Seite.
