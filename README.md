@@ -4,7 +4,7 @@ Eine Web-App für das iPad, die einen Videoanruf mit **Melo aus dem Jahr 2036** 
 Besucher nehmen den Anruf an, hören Melo zu und beantworten drei Fragen. Die Antworten
 werden als Tonaufnahmen gespeichert. Die App läuft **offline** und auf **Deutsch und Englisch**.
 
-**Adresse:** https://annadumat.github.io/Telefonzelle/
+**Adresse:** https://annadumathiig.github.io/Telefonzelle/
 
 ## Ablauf eines Anrufs
 
@@ -35,7 +35,7 @@ Während einer Antwort:
 
 ## Einrichtung auf dem iPad (einmalig, mit WLAN)
 
-1. In **Safari** https://annadumat.github.io/Telefonzelle/ öffnen.
+1. In **Safari** https://annadumathiig.github.io/Telefonzelle/ öffnen.
 2. Teilen-Symbol → **„Zum Home-Bildschirm“** (falls angeboten: „Als Web-App öffnen“
    einschalten) → **Hinzufügen**.
 3. Ab jetzt **immer das Icon auf dem Home-Bildschirm** benutzen, nicht Safari – die
@@ -88,7 +88,7 @@ löschen, **„Anrufe ohne Aufnahme löschen“**, Offline-Status, **„Videos &
 
 ⚠️ **Regelmäßig exportieren** (z. B. jeden Abend). Nicht exportierte Aufnahmen gehen
 verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-Daten von
-`annadumat.github.io` gelöscht werden. Wird die App **mitten im Sprechen geschlossen**
+`annadumathiig.github.io` gelöscht werden. Wird die App **mitten im Sprechen geschlossen**
 (statt aufzulegen), fehlt nur diese eine Antwort.
 
 ---
@@ -97,9 +97,9 @@ verloren, wenn das App-Icon gelöscht, das iPad zurückgesetzt oder die Website-
 
 In `public/config.json` steht unter `adminPasswort` nur ein **verschlüsselter Prüfwert**
 (PBKDF2-SHA-256 mit Salt), nicht das Passwort selbst. Die Website und das öffentliche Repo
-verraten es nicht auf den ersten Blick. Aktuelles Passwort: **`2036`**.
-Hinweis: Kurze PINs wie `2036` lassen sich aus dem öffentlichen Eintrag durch Ausprobieren
-herausfinden; mehr Schutz bietet ein längeres Passwort (Wörter + Zahlen).
+verraten es nicht. Das Passwort bekommt man vom Team, es steht bewusst nirgends im Repo.
+Hinweis: Kurze PINs (z. B. vier Ziffern) lassen sich aus dem öffentlichen Eintrag durch
+Ausprobieren herausfinden; mehr Schutz bietet ein längeres Passwort (Wörter + Zahlen).
 
 **Passwort ändern:**
 1. Export-Seite öffnen (mit dem bisherigen Passwort) → Abschnitt **„Passwort ändern“**.

@@ -1,8 +1,10 @@
 /* Telefonzelle – Anruf in die Zukunft
  *
  * Ablauf:  Start → Klingeln → Video 1 → Aufnahme → Video 2 → Aufnahme → … → Ende
- * Auflegen ist jederzeit möglich. Aufnahmen werden an den lokalen Server
- * (server.py) geschickt und dort in ./recordings/<Anruf>/ gespeichert.
+ * Auflegen ist jederzeit möglich. Aufnahmen werden standardmäßig auf dem Gerät
+ * gespeichert (IndexedDB, siehe storage.js) und über die Export-Seite als ZIP geteilt.
+ * Läuft der optionale Laptop-Server (server.py), gehen sie stattdessen dorthin
+ * (./recordings/<Anruf>/); config.json → "speichern" legt das fest.
  */
 (() => {
   "use strict";
