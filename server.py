@@ -138,7 +138,8 @@ class Handler(SimpleHTTPRequestHandler):
         self._json(200, {"ok": True})
 
     def log_message(self, fmt, *args):
-        if "/api/" in (self.path or "") or (args and str(args[1]) >= "400"):
+        # getattr: bei kaputten Anfragen gibt es noch keinen Pfad; len(args): nicht jede Meldung hat einen Statuscode
+        if "/api/" in (getattr(self, "path", "") or "") or (len(args) > 1 and str(args[1]) >= "400"):
             sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
 
