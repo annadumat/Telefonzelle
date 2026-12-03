@@ -97,8 +97,15 @@ class Handler(SimpleHTTPRequestHandler):
         os.makedirs(d, exist_ok=True)
         return d
 
+    def _length(self):
+        """Content-Length als Zahl; bei Unsinn 0 (wird dann als ungültige Größe abgelehnt)."""
+        try:
+            return int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return 0
+
     def _upload(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._length()
         if length <= 0 or length > MAX_UPLOAD:
             return self._json(413, {"error": "invalid size"})
         mime = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
@@ -125,7 +132,7 @@ class Handler(SimpleHTTPRequestHandler):
         self._json(200, {"ok": True, "file": rel})
 
     def _log(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._length()
         if length <= 0 or length > 1024 * 1024:
             return self._json(413, {"error": "invalid size"})
         data = self.rfile.read(length)
