@@ -118,14 +118,31 @@ class Handler(SimpleHTTPRequestHandler):
             target = os.path.join(d, f"{name}_{n}.{ext}")
             n += 1
         remaining = length
-        with open(target, "wb") as f:
-            while remaining > 0:
-                chunk = self.rfile.read(min(1 << 16, remaining))
-                if not chunk:
-                    break
-                f.write(chunk)
-                remaining -= len(chunk)
+        try:
+            with open(target, "wb") as f:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(1 << 16, remaining))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    remaining -= len(chunk)
+        except OSError as e:  # Verbindung abgerissen oder Festplatte voll
+            print(f"  [fehler beim speichern] {e}")
+            remaining = remaining or 1
         rel = os.path.relpath(target, ROOT)
+        if remaining > 0:
+            # Unvollständig: halbe Datei wegräumen und Fehler melden. Die App versucht es
+            # dann erneut bzw. speichert die Aufnahme auf dem iPad, statt sie für gesichert zu halten.
+            try:
+                os.remove(target)
+            except OSError:
+                pass
+            print(f"  [abgebrochen] {rel} – nur {length - remaining} von {length} Bytes angekommen")
+            self.close_connection = True
+            try:
+                return self._json(400, {"error": "incomplete upload"})
+            except OSError:
+                return
         print(f"  [gespeichert] {rel} ({length // 1024} KB)")
         if CONVERT and FFMPEG:
             threading.Thread(target=convert, args=(target, mime.startswith("video")), daemon=True).start()
