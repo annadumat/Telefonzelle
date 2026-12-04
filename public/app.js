@@ -590,6 +590,7 @@
     c.log.speicherort = storeMode;
     if (storeMode === "server") {
       fetch("api/log", { method: "POST", headers: { "Content-Type": "application/json", "X-Session": c.id }, body: JSON.stringify(c.log, null, 2) })
+        .then((r) => { if (!r.ok) throw new Error("Server antwortet " + r.status); })   // Fehlerantwort → auf dem Gerät sichern
         .catch(() => TZStore.saveLog(c.id, c.log).catch(() => {}));
     } else {
       TZStore.saveLog(c.id, c.log).catch((e) => console.error(e));
