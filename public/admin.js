@@ -348,5 +348,5 @@
   // Kommt die Seite aus dem Zurück-Cache des Browsers, Seite neu laden → PIN erneut abfragen
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
-  checkPin().then(() => { showLastSave(); loadServer(); return load(); }).catch((e) => { console.error(e); $("calls").innerHTML = `<p class="empty">Fehler: ${e.message}</p>`; });
+  checkPin().then(() => { showLastSave(); loadServer(); return load(); }).catch((e) => { console.error(e); $("calls").innerHTML = `<p class="empty">Fehler: ${esc(e.message)}</p>`; });
 })();
