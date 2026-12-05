@@ -404,6 +404,8 @@
     // Pegel-Analyse (grüne "Du"-Anzeige, Lautstärkebalken, Hinweistext)
     // iOS pausiert die Audio-Schnittstelle gern, wenn Mikrofon oder Video starten → vorher wecken.
     await wakeAudio();
+    // Wurde während des Wartens aufgelegt? Dann gar nicht erst mit der Aufnahme beginnen.
+    if (!call || call.aborted || call.ended) throw new Aborted();
     const src = audioCtx.createMediaStreamSource(s);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
