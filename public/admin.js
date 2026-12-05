@@ -9,6 +9,8 @@
 
   const pad = (n) => String(n).padStart(2, "0");
   const fmtBytes = (b) => b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.round(b / 1e3) + " KB";
+  // Macht Text sicher für innerHTML (< > & " ' werden zu harmlosen Zeichen-Codes)
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtSession = (id) => { const m = /^(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/.exec(id); return m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : id; };
 
   // ---------------------------------------------------------------- Passwort
@@ -90,7 +92,7 @@
       const div = document.createElement("div");
       div.className = "call";
       const dur = log.dauerSekunden != null ? `${Math.floor(log.dauerSekunden / 60)}:${pad(log.dauerSekunden % 60)} min` : "";
-      div.innerHTML = `<div class="call-head"><strong>${fmtSession(c.session)}</strong><small>${dur}${log.sprache ? " · " + String(log.sprache).toUpperCase() : ""}${log.aufgelegt ? " · aufgelegt" : ""}</small></div>`;
+      div.innerHTML = `<div class="call-head"><strong>${esc(fmtSession(c.session))}</strong><small>${esc(dur)}${log.sprache ? " · " + esc(String(log.sprache).toUpperCase()) : ""}${log.aufgelegt ? " · aufgelegt" : ""}</small></div>`;
 
       // Original und Kopie (mp3 / _konvertiert.mp4) zu einer Aufnahme zusammenfassen
       const groups = new Map();
@@ -346,5 +348,5 @@
   // Kommt die Seite aus dem Zurück-Cache des Browsers, Seite neu laden → PIN erneut abfragen
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
-  checkPin().then(() => { showLastSave(); loadServer(); return load(); }).catch((e) => { console.error(e); $("calls").innerHTML = `<p class="empty">Fehler: ${e.message}</p>`; });
+  checkPin().then(() => { showLastSave(); loadServer(); return load(); }).catch((e) => { console.error(e); $("calls").innerHTML = `<p class="empty">Fehler: ${esc(e.message)}</p>`; });
 })();

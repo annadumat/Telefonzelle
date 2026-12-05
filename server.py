@@ -97,8 +97,15 @@ class Handler(SimpleHTTPRequestHandler):
         os.makedirs(d, exist_ok=True)
         return d
 
+    def _length(self):
+        """Content-Length als Zahl; bei Unsinn 0 (wird dann als ungültige Größe abgelehnt)."""
+        try:
+            return int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return 0
+
     def _upload(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._length()
         if length <= 0 or length > MAX_UPLOAD:
             return self._json(413, {"error": "invalid size"})
         mime = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
@@ -111,21 +118,38 @@ class Handler(SimpleHTTPRequestHandler):
             target = os.path.join(d, f"{name}_{n}.{ext}")
             n += 1
         remaining = length
-        with open(target, "wb") as f:
-            while remaining > 0:
-                chunk = self.rfile.read(min(1 << 16, remaining))
-                if not chunk:
-                    break
-                f.write(chunk)
-                remaining -= len(chunk)
+        try:
+            with open(target, "wb") as f:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(1 << 16, remaining))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    remaining -= len(chunk)
+        except OSError as e:  # Verbindung abgerissen oder Festplatte voll
+            print(f"  [fehler beim speichern] {e}")
+            remaining = remaining or 1
         rel = os.path.relpath(target, ROOT)
+        if remaining > 0:
+            # Unvollständig: halbe Datei wegräumen und Fehler melden. Die App versucht es
+            # dann erneut bzw. speichert die Aufnahme auf dem iPad, statt sie für gesichert zu halten.
+            try:
+                os.remove(target)
+            except OSError:
+                pass
+            print(f"  [abgebrochen] {rel} – nur {length - remaining} von {length} Bytes angekommen")
+            self.close_connection = True
+            try:
+                return self._json(400, {"error": "incomplete upload"})
+            except OSError:
+                return
         print(f"  [gespeichert] {rel} ({length // 1024} KB)")
         if CONVERT and FFMPEG:
             threading.Thread(target=convert, args=(target, mime.startswith("video")), daemon=True).start()
         self._json(200, {"ok": True, "file": rel})
 
     def _log(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._length()
         if length <= 0 or length > 1024 * 1024:
             return self._json(413, {"error": "invalid size"})
         data = self.rfile.read(length)
@@ -138,7 +162,8 @@ class Handler(SimpleHTTPRequestHandler):
         self._json(200, {"ok": True})
 
     def log_message(self, fmt, *args):
-        if "/api/" in (self.path or "") or (args and str(args[1]) >= "400"):
+        # getattr: bei kaputten Anfragen gibt es noch keinen Pfad; len(args): nicht jede Meldung hat einen Statuscode
+        if "/api/" in (getattr(self, "path", "") or "") or (len(args) > 1 and str(args[1]) >= "400"):
             sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
 
@@ -240,7 +265,10 @@ def main():
         cert, key = ensure_cert(ips)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(cert, key)
-        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+        # do_handshake_on_connect=False: Die Verschlüsselung wird erst im eigenen Thread jeder
+        # Verbindung ausgehandelt. Sonst kann ein einziges Gerät, das sich verbindet, aber nichts
+        # sendet (z. B. iPad schläft ein, WLAN bricht weg), den ganzen Server blockieren.
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True, do_handshake_on_connect=False)
         scheme = "https"
 
     print("\n  Telefonzelle läuft  –  Aufnahmen landen in:\n  " + RECORDINGS)

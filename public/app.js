@@ -404,6 +404,8 @@
     // Pegel-Analyse (grüne "Du"-Anzeige, Lautstärkebalken, Hinweistext)
     // iOS pausiert die Audio-Schnittstelle gern, wenn Mikrofon oder Video starten → vorher wecken.
     await wakeAudio();
+    // Wurde während des Wartens aufgelegt? Dann gar nicht erst mit der Aufnahme beginnen.
+    if (!call || call.aborted || call.ended) throw new Aborted();
     const src = audioCtx.createMediaStreamSource(s);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
@@ -590,6 +592,7 @@
     c.log.speicherort = storeMode;
     if (storeMode === "server") {
       fetch("api/log", { method: "POST", headers: { "Content-Type": "application/json", "X-Session": c.id }, body: JSON.stringify(c.log, null, 2) })
+        .then((r) => { if (!r.ok) throw new Error("Server antwortet " + r.status); })   // Fehlerantwort → auf dem Gerät sichern
         .catch(() => TZStore.saveLog(c.id, c.log).catch(() => {}));
     } else {
       TZStore.saveLog(c.id, c.log).catch((e) => console.error(e));
