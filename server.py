@@ -265,7 +265,10 @@ def main():
         cert, key = ensure_cert(ips)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(cert, key)
-        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+        # do_handshake_on_connect=False: Die Verschlüsselung wird erst im eigenen Thread jeder
+        # Verbindung ausgehandelt. Sonst kann ein einziges Gerät, das sich verbindet, aber nichts
+        # sendet (z. B. iPad schläft ein, WLAN bricht weg), den ganzen Server blockieren.
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True, do_handshake_on_connect=False)
         scheme = "https"
 
     print("\n  Telefonzelle läuft  –  Aufnahmen landen in:\n  " + RECORDINGS)
